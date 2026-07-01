@@ -716,6 +716,30 @@ No Phase 12 is planned before portfolio release.
 
 ### Release blockers
 
-- The folder is not yet initialized as a Git repository.
-- GitHub CLI is installed but not authenticated on this machine.
-- Do not push until the user reviews the final safety report, confirms the target GitHub repository, and completes `gh auth login`.
+- Resolved: the folder is initialized as a Git repository.
+- Resolved: GitHub CLI is authenticated as `haibaoseal`.
+- Resolved: the public GitHub repository has been created and pushed.
+
+## GitHub Publication Completed
+
+### Published repository
+
+- Repository: https://github.com/haibaoseal/agent-sentinel
+- Visibility: public.
+- Default branch: `main`.
+- Remote: `origin` -> `https://github.com/haibaoseal/agent-sentinel.git`.
+- Initial pushed commit: `f110f71 Initial Agent Sentinel v0.1.0`.
+
+### Post-publish verification
+
+- `gh repo view haibaoseal/agent-sentinel`: confirmed public repository, default branch `main`, description, and topics.
+- `git ls-remote --heads origin main`: confirmed remote `main` points to the pushed commit.
+- High-confidence secret scan of `HEAD`: no matches.
+- Local generated artifacts remain ignored, including SQLite DBs, logs, `node_modules`, `.next`, eval JSON outputs, and make verification logs.
+
+### Remaining portfolio tasks
+
+- Capture real screenshots listed in `docs/SCREENSHOTS.md`.
+- Record the 3-minute demo video using `docs/DEMO_SCRIPT.md`.
+- Update the resume using `docs/PORTFOLIO.md`.
+- Create tag `v0.1.0` only after final user review.

@@ -31,7 +31,7 @@ Agent Sentinel is a safety runtime and governance console for AI Agents. It demo
 - MCP compatibility: documented as future gateway/wrapper design; MCP calls must become governed ToolRequests.
 - Release handoff: v0.1.0 is feature-frozen for portfolio use. `docs/RELEASE_NOTES_v0.1.0.md`, `scripts/final_smoke_test.py`, `docs/PORTFOLIO.md`, and `docs/DEMO_SCRIPT.md` are the primary handoff assets.
 - Local Windows tooling: GNU Make is installed at `D:\Tools\GnuWin32\bin\make.exe` and was added to the user PATH during GitHub release prep.
-- GitHub release prep: public safety hygiene is in progress. Local generated databases, logs, node/build caches, and eval JSON outputs are ignored; sanitized eval Markdown reports remain publishable. GitHub CLI is installed but not authenticated, and no push should happen until the user confirms the target repository and completes `gh auth login`.
+- GitHub publication: the public repository is https://github.com/haibaoseal/agent-sentinel on branch `main`. Local generated databases, logs, node/build caches, and eval JSON outputs are ignored; sanitized eval Markdown reports remain publishable. Do not enable real write, destructive, or external connector actions before portfolio release.
 
 ## Current Demo
 
@@ -53,6 +53,6 @@ Agent Sentinel is a safety runtime and governance console for AI Agents. It demo
 
 ## Current Phase
 
-Phase 11 completed. Agent Sentinel v0.1.0 is ready for final user review, screenshots, demo recording, GitHub publication, release tagging, and resume use.
+Phase 11 completed. Agent Sentinel v0.1.0 is published at https://github.com/haibaoseal/agent-sentinel and is ready for final user review, screenshots, demo recording, release tagging, and resume use.
 
 No Phase 12 is planned before portfolio release. Optional future work should wait until after screenshots, demo video, GitHub publication, and internship applications.

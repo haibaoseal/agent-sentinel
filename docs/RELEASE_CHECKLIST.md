@@ -96,7 +96,7 @@ docker compose config
 - [x] Final project summary ready.
 - [ ] Real screenshots captured.
 - [ ] Demo video recorded.
-- [ ] GitHub repository published.
+- [x] GitHub repository published: https://github.com/haibaoseal/agent-sentinel
 - [ ] Resume updated.
 
 ## Safety Defaults To Recheck Before Publishing

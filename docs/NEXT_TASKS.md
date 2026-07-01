@@ -4,13 +4,12 @@ Agent Sentinel v0.1.0 has completed Phase 11 final handoff. The project is featu
 
 ## Now
 
-### GitHub publication prep
+### GitHub publication
 
-- Initialize the folder as a Git repository.
-- Review `git status`, staged files, ignored files, and the sensitive-file scan before any push.
-- Ask the user to run `gh auth login` because GitHub CLI is installed but not authenticated.
-- Confirm the target GitHub repository name and visibility with the user.
-- Push only after the user explicitly confirms the final pre-push report.
+- Published repository: https://github.com/haibaoseal/agent-sentinel
+- Default branch: `main`.
+- Visibility: public.
+- Keep real credentials and local generated data out of Git.
 
 ### Final handoff assets
 
@@ -19,6 +18,7 @@ Agent Sentinel v0.1.0 has completed Phase 11 final handoff. The project is featu
 - Review `docs/PORTFOLIO.md` and copy the final resume bullets.
 - Review `docs/INTERVIEW_NOTES.md` before interviews.
 - Create `git tag v0.1.0` only after final user review.
+- Optionally create a GitHub release after screenshots and the demo video are ready.
 
 ### Verified locally
 
