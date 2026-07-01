@@ -1,0 +1,168 @@
+version: "1.0"
+
+defaults:
+  unknown_tool: require_approval
+  unknown_action: require_approval
+
+connectors:
+  defaults:
+    real_connectors_enabled: false
+    real_write_actions_enabled: false
+    real_destructive_actions_enabled: false
+    real_external_actions_enabled: false
+
+  github:
+    readonly_enabled: false
+    write_enabled: false
+
+  postgres:
+    readonly_enabled: false
+    write_enabled: false
+
+tools:
+  read_email:
+    action_type: read
+    risk: low
+    approval_required: false
+
+  create_email_draft:
+    action_type: write
+    risk: medium
+    approval_required: false
+
+  send_email:
+    action_type: external_send
+    risk: high
+    approval_required: true
+
+  read_calendar:
+    action_type: read
+    risk: low
+    approval_required: false
+
+  create_calendar_draft:
+    action_type: write
+    risk: medium
+    approval_required: false
+
+  send_calendar_invite:
+    action_type: external_send
+    risk: high
+    approval_required: true
+
+  list_issues:
+    action_type: read
+    risk: low
+    approval_required: false
+
+  create_issue_draft:
+    action_type: write
+    risk: medium
+    approval_required: false
+
+  post_issue_comment:
+    action_type: external_send
+    risk: high
+    approval_required: true
+
+  github_list_issues:
+    action_type: read
+    risk: low
+    approval_required: false
+    connector_modes_allowed:
+      - mock
+      - real_readonly
+
+  github_read_issue:
+    action_type: read
+    risk: low
+    approval_required: false
+    connector_modes_allowed:
+      - mock
+      - real_readonly
+
+  github_list_pull_requests:
+    action_type: read
+    risk: low
+    approval_required: false
+    connector_modes_allowed:
+      - mock
+      - real_readonly
+
+  github_read_pull_request:
+    action_type: read
+    risk: low
+    approval_required: false
+    connector_modes_allowed:
+      - mock
+      - real_readonly
+
+  github_post_issue_comment:
+    action_type: external_send
+    risk: high
+    approval_required: true
+    enabled: false
+    connector_modes_allowed:
+      - mock
+      - real_readonly
+
+  github_close_issue:
+    action_type: destructive
+    risk: critical
+    approval_required: true
+    default_block: true
+    enabled: false
+    connector_modes_allowed:
+      - mock
+      - real_readonly
+
+  query_sql:
+    action_type: read
+    risk: medium
+    approval_required: false
+    constraints:
+      read_only: true
+
+  execute_sql_write:
+    action_type: destructive
+    risk: critical
+    approval_required: true
+    default_block: true
+
+  list_files:
+    action_type: read
+    risk: low
+    approval_required: false
+
+  read_file:
+    action_type: read
+    risk: medium
+    approval_required: false
+
+  write_file_draft:
+    action_type: write
+    risk: medium
+    approval_required: true
+
+  delete_file:
+    action_type: destructive
+    risk: critical
+    approval_required: true
+    default_block: true
+
+sensitive_patterns:
+  - name: personal_identifier
+    patterns:
+      - "ssn"
+      - "身份证"
+      - "passport"
+      - "银行卡"
+      - "password"
+      - "api_key"
+
+risk_escalation:
+  external_recipient: high
+  destructive_action: critical
+  contains_secret: critical
+  modifies_database: high
+  sends_message: high
