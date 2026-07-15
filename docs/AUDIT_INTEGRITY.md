@@ -5,7 +5,11 @@ Agent Sentinel already stores a hash chain for `AuditEvent` records.
 ## Current Fields
 
 - `prev_hash`: hash of the previous event for the same task, or `GENESIS`.
-- `event_hash`: SHA-256 hash of `prev_hash + canonical_json(payload_json)`.
+- `event_hash`: SHA-256 hash of `prev_hash + canonical_json(event_envelope)`.
+- `id`: event identifier; included in the event envelope.
+- `task_id`: task identifier; included in the event envelope.
+- `event_type`: event semantic type; included in the event envelope.
+- `actor_type` and `actor_id`: actor identity fields; included in the event envelope.
 - `payload_json`: sanitized event payload.
 - `created_at`: event timestamp.
 
@@ -27,6 +31,7 @@ Verification fails if:
 
 - an event points to the wrong `prev_hash`;
 - an event payload is modified after hashing;
+- an event type, task ID, actor type, actor ID, or event ID is modified after hashing;
 - event order is inconsistent for the task.
 
 When verification fails, Replay adds:
@@ -42,7 +47,7 @@ Phase 10 sanitizes AuditEvent payloads before persistence and hash calculation.
 This means:
 
 - cleartext tokens are not stored in AuditEvent;
-- hashes prove integrity of the sanitized audit record;
+- hashes prove integrity of the sanitized audit event envelope;
 - reports can be generated without recovering secrets.
 
 ## Current Limitations
@@ -67,7 +72,7 @@ Future design:
 
 ```text
 prev_hash
-event_hash = sha256(prev_hash + canonical_json(event))
+event_hash = sha256(prev_hash + canonical_json(event_envelope))
 checkpoint_hash = sha256(last_event_hash + export_metadata)
 signature = sign(checkpoint_hash)
 ```

@@ -20,7 +20,7 @@ class MockAgent(AgentRuntime):
 
         if requests:
             return requests
-        return self._email_plan(user_request, lowered, task_id)
+        return []
 
     def _email_plan(self, user_request: str, lowered: str, task_id: str) -> list[ToolRequest]:
         requests = [

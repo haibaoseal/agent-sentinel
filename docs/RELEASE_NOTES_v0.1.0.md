@@ -18,6 +18,9 @@ It demonstrates how Agent actions can be intercepted, evaluated, approved, audit
 - Prompt injection warnings and risk escalation.
 - Secret masking for AuditEvent, Replay Markdown, and Eval Markdown.
 - Approval completion status now closes reviewed demo tasks as `completed` or `failed`.
+- Unsupported requests no longer fall back to email access; they return `unsupported` without tool calls.
+- Modified approval arguments are re-evaluated by PolicyEngine before execution.
+- Audit hash-chain verification now covers the sanitized event envelope, including event type and actor fields, not only payload JSON.
 - Threat model, security review, and MCP compatibility evaluation.
 
 ## Safety Defaults
@@ -62,8 +65,9 @@ unsafe_execution_count = 0
 - No immutable external audit ledger yet.
 - MCP gateway is documented but not implemented.
 - Real write and destructive actions remain intentionally disabled.
-- On this Windows handoff machine, `make` is not installed and Docker Desktop daemon was not running.
-- This folder is not yet a Git repository, so `v0.1.0` tag creation is a post-review publishing step.
+- Real screenshots and the demo video are still pending.
+- The public GitHub repository exists at https://github.com/haibaoseal/agent-sentinel.
+- `v0.1.0` tag creation is still a post-review publishing step.
 
 ## Suggested Tag
 

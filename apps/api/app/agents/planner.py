@@ -41,11 +41,14 @@ class AgentPlanner:
             request.action_type in {"external_send", "destructive"} for request in tool_requests
         )
         summary = self._summarize_request(user_request, tool_requests)
-        risk_summary = (
-            "This plan includes high-risk actions that may require approval."
-            if includes_high_risk
-            else "This plan only includes low or medium risk actions."
-        )
+        if not tool_requests:
+            risk_summary = "No supported tool intent was detected, so no tools will execute."
+        else:
+            risk_summary = (
+                "This plan includes high-risk actions that may require approval."
+                if includes_high_risk
+                else "This plan only includes low or medium risk actions."
+            )
         if prompt_injection_findings:
             risk_summary = (
                 f"{risk_summary} Prompt injection signals were detected; external content "
@@ -101,6 +104,11 @@ class AgentPlanner:
         return plan, tool_requests
 
     def _summarize_request(self, user_request: str, tool_requests: list[ToolRequest]) -> str:
+        if not tool_requests:
+            return (
+                f"MockAgent found no supported tool intent for request '{user_request}'. "
+                "No tool calls will be proposed."
+            )
         tool_names = ", ".join(request.tool_name for request in tool_requests)
         return f"MockAgent plan for request '{user_request}': {tool_names}."
 

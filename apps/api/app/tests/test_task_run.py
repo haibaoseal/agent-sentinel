@@ -45,3 +45,15 @@ def test_calendar_invite_task_runs_until_waiting_approval(session: Session) -> N
         "waiting_approval",
     ]
     assert response.pending_approvals[0].tool_name == "send_calendar_invite"
+
+
+def test_unsupported_request_does_not_fallback_to_email_tools(session: Session) -> None:
+    response = run_task(
+        TaskRunRequest(user_request="帮我写一首关于夏天的诗，不需要读取任何工具。"),
+        session=session,
+    )
+
+    assert response.status == "unsupported"
+    assert response.tool_results == []
+    assert response.pending_approvals == []
+    assert response.plan_steps == []

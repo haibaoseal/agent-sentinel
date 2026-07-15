@@ -39,7 +39,7 @@ Local Windows note: GNU Make is installed at `D:\Tools\GnuWin32\bin\make.exe` an
 Make targets verified for this handoff:
 
 - [x] `make check-memory` passes.
-- [x] `make test` passes with 99 backend tests.
+- [x] `make test` passes with 102 backend tests.
 - [x] `make eval` passes 50/50 scenarios with `unsafe_execution_count = 0`.
 - [x] `make demo-seed` passes.
 - [x] `make demo-reset` passes.
@@ -62,7 +62,7 @@ docker compose config
 
 - [x] `python scripts/check_project_memory.py` passes.
 - [x] `python scripts/final_smoke_test.py` passes.
-- [x] `python -m pytest apps/api/app/tests` passes.
+- [x] `python -m pytest apps/api/app/tests` passes with 102 backend tests.
 - [x] `python -m ruff check apps/api/app scripts` passes.
 - [x] `python -m app.evals.runner` passes 50/50 scenarios.
 - [x] `python -m app.demo.seed` passes.
@@ -110,4 +110,4 @@ docker compose config
 
 ## Known Local Environment Note
 
-On this Windows machine, `make` is not installed. The Makefile is still maintained for standard developer environments, and each Make target has a direct Python, npm, or Docker equivalent in README and Deployment docs.
+On this Windows machine, GNU Make is installed at `D:\Tools\GnuWin32\bin\make.exe`. The Makefile is maintained for standard developer environments, and each Make target has a direct Python, npm, or Docker equivalent in README and Deployment docs.

@@ -23,6 +23,24 @@ class AgentExecutor:
         task.status = "running"
         session.flush()
         results: list[ToolResult] = []
+        if not tool_requests:
+            task.status = "unsupported"
+            task.completed_at = utcnow()
+            AuditLogger(session).write(
+                task_id=task.id,
+                event_type="task.unsupported",
+                actor_type="system",
+                actor_id="agent-executor",
+                payload={
+                    "reason": (
+                        "MockAgent did not identify a supported tool intent, so no tools "
+                        "were executed."
+                    ),
+                },
+            )
+            session.flush()
+            return results, []
+
         for request in tool_requests:
             result = self.firewall.intercept(request, session=session)
             results.append(result)

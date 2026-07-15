@@ -45,6 +45,20 @@ def test_replay_detects_tampered_payload(session: Session, task) -> None:
     assert verify_hash_chain(events) is False
 
 
+def test_replay_detects_tampered_event_type(session: Session, task) -> None:
+    logger = AuditLogger(session)
+    logger.write(
+        task_id=task.id,
+        event_type="tool.blocked",
+        actor_type="policy",
+        payload={"tool_call_id": "tool-1"},
+    )
+    events = get_replay_events(session, task.id)
+    events[0].event_type = "tool.executed"
+
+    assert verify_hash_chain(events) is False
+
+
 def test_approval_created_and_approved_are_audited(session: Session, task) -> None:
     ToolFirewall().intercept(
         ToolRequest(

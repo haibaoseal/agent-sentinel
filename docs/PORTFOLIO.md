@@ -14,6 +14,7 @@ Agent Sentinel is a governance runtime for tool-using LLM Agents. It intercepts 
 - Designed a unified ToolFirewall to intercept Agent tool calls across email, calendar, SQL, file, and connector-backed tools before execution.
 - Implemented a YAML-based PolicyEngine and approval workflow to block destructive actions and pause high-risk external actions for human review.
 - Developed AuditEvent-based Replay and an Eval Runner with 50 scenarios to measure policy compliance, approval accuracy, audit completeness, and unsafe execution count.
+- Hardened approval and audit integrity by revalidating modified approval arguments and hashing complete sanitized audit event envelopes.
 - Designed a read-only-first real connector architecture with secure defaults for GitHub/database-style integrations and connector status APIs that avoid secret exposure.
 - Added prompt injection warnings, secret masking, bypass-protection tests, a threat model, security review, and MCP compatibility evaluation.
 

@@ -24,6 +24,7 @@ Agent Sentinel v0.1.0 has completed Phase 11 final handoff. The project is featu
 
 - `make check-memory` passes.
 - `make test` passes with 99 backend tests.
+- Post-interview hardening backend tests pass with 102 backend tests.
 - `make eval` passes 50/50 scenarios with `unsafe_execution_count = 0`.
 - `make demo-seed` passes.
 - `make demo-reset` passes.

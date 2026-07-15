@@ -89,6 +89,21 @@ Response includes:
 }
 ```
 
+Unsupported requests return no tool calls instead of falling back to email access:
+
+```json
+{
+  "task_id": "...",
+  "status": "unsupported",
+  "plan": "MockAgent found no supported tool intent...",
+  "plan_steps": [],
+  "tool_results": [],
+  "pending_approvals": []
+}
+```
+
+This prevents unrelated prompts such as "write a poem" from triggering unnecessary data access.
+
 ## Approvals
 
 ```text
@@ -166,6 +181,7 @@ Important audit events:
 - `tool.failed`
 - `task.completed`
 - `task.failed`
+- `task.unsupported`
 - `security.prompt_injection.detected`
 - `security.risk_escalated`
 - `connector.called`

@@ -4,13 +4,15 @@ from sqlalchemy.orm import Session
 from app.audit.logger import AuditLogger
 from app.core.errors import ToolExecutionError, ToolNotFoundError
 from app.core.security import utcnow
-from app.db.models import AgentTask, ApprovalRequest, ToolCall
+from app.db.models import AgentTask, ApprovalRequest, PolicyDecisionRecord, ToolCall
+from app.policy.engine import PolicyEngine
 from app.schemas.approval import ApprovalCardRead
 from app.schemas.policy import PolicyDecision
 from app.schemas.tool import ToolRequest, ToolResult
 from app.tools.registry import ToolRegistry, default_registry
 
 FINAL_APPROVAL_STATUSES = {"approved", "modified", "rejected", "expired"}
+RISK_ORDER = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
 
 class ApprovalService:
@@ -241,12 +243,6 @@ class ApprovalService:
             )
 
         arguments = modified_arguments or approval.original_arguments_json
-        approval.status = "modified" if modified_arguments else "approved"
-        approval.modified_arguments_json = modified_arguments
-        approval.reviewer_id = reviewer_id
-        approval.review_comment = comment
-        approval.reviewed_at = utcnow()
-
         request = ToolRequest(
             task_id=approval.task_id,
             tool_name=tool_call.tool_name,
@@ -256,6 +252,50 @@ class ApprovalService:
             arguments=arguments,
             requested_by=approval.requested_by_agent,
         )
+        if modified_arguments is not None:
+            modified_policy = PolicyEngine().evaluate(request)
+            self._persist_modified_policy_decision(
+                approval=approval,
+                tool_call=tool_call,
+                policy_decision=modified_policy,
+            )
+            denial_reason = self._modified_policy_denial_reason(
+                approval=approval,
+                policy_decision=modified_policy,
+            )
+            if denial_reason is not None:
+                AuditLogger(self.session).write(
+                    task_id=approval.task_id,
+                    event_type="approval.modification.denied",
+                    actor_type="policy",
+                    actor_id="policy-engine",
+                    payload={
+                        "approval_id": approval.id,
+                        "tool_call_id": tool_call.id,
+                        "tool_name": tool_call.tool_name,
+                        "decision": modified_policy.decision,
+                        "risk_level": modified_policy.risk_level,
+                        "reasons": modified_policy.reasons,
+                        "denial_reason": denial_reason,
+                        "modified_arguments": modified_arguments,
+                    },
+                )
+                self.session.flush()
+                return ToolResult(
+                    tool_call_id=tool_call.id,
+                    status="failed",
+                    error=denial_reason,
+                )
+            tool_call.arguments_json = modified_arguments
+            tool_call.risk_level = modified_policy.risk_level
+            tool_call.risk_reasons_json = modified_policy.reasons
+
+        approval.status = "modified" if modified_arguments else "approved"
+        approval.modified_arguments_json = modified_arguments
+        approval.reviewer_id = reviewer_id
+        approval.review_comment = comment
+        approval.reviewed_at = utcnow()
+
         try:
             data = self.registry.execute(request)
         except (ToolNotFoundError, ToolExecutionError) as exc:
@@ -307,6 +347,55 @@ class ApprovalService:
         self._refresh_task_status_after_review(approval.task_id)
         self.session.flush()
         return ToolResult(tool_call_id=tool_call.id, status="success", data=data)
+
+    def _persist_modified_policy_decision(
+        self,
+        *,
+        approval: ApprovalRequest,
+        tool_call: ToolCall,
+        policy_decision: PolicyDecision,
+    ) -> None:
+        policy_record = PolicyDecisionRecord(
+            tool_call_id=tool_call.id,
+            decision=policy_decision.decision,
+            reason="; ".join(policy_decision.reasons),
+            matched_rules_json=policy_decision.matched_rules,
+        )
+        self.session.add(policy_record)
+        self.session.flush()
+        AuditLogger(self.session).write(
+            task_id=approval.task_id,
+            event_type="policy.evaluated",
+            actor_type="policy",
+            actor_id="policy-engine",
+            payload={
+                "approval_id": approval.id,
+                "tool_call_id": tool_call.id,
+                "tool_name": tool_call.tool_name,
+                "decision": policy_decision.decision,
+                "risk_level": policy_decision.risk_level,
+                "reasons": policy_decision.reasons,
+                "matched_rules": policy_decision.matched_rules,
+                "review_phase": "modified_approval",
+            },
+        )
+
+    def _modified_policy_denial_reason(
+        self,
+        *,
+        approval: ApprovalRequest,
+        policy_decision: PolicyDecision,
+    ) -> str | None:
+        if policy_decision.decision == "block":
+            return "Modified arguments are blocked by policy and were not executed."
+        original_risk = RISK_ORDER.get(approval.risk_level, 1)
+        modified_risk = RISK_ORDER.get(policy_decision.risk_level, 1)
+        if modified_risk > original_risk:
+            return (
+                "Modified arguments increase risk beyond the original approval and "
+                "require a new review."
+            )
+        return None
 
     def _refresh_task_status_after_review(self, task_id: str | None) -> None:
         if task_id is None:

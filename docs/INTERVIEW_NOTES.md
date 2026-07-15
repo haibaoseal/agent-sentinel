@@ -95,6 +95,24 @@ MCP tool call
 
 Phase 10 documents this compatibility model but does not implement a full MCP server.
 
+### Q13: 如果用户请求和任何工具无关，为什么不能默认走邮件流程？
+
+早期 Demo 为了保证每个输入都有 trace，未知请求会回退到 email plan。这个行为不符合最小权限原则：用户说“写首诗”时，系统不应该读取邮件。
+
+现在 `MockAgent.propose_tools()` 在无法识别 email/calendar/SQL/file/GitHub 意图时返回空工具列表，`AgentExecutor` 将任务标记为 `unsupported`，写入 `task.unsupported`，并且不创建任何 ToolCall。对应测试是 `test_unsupported_request_does_not_fallback_to_email_tools`。
+
+### Q14: 修改后批准是否会绕过 PolicyEngine？
+
+不会。`ApprovalService.approve_with_modifications()` 会用修改后的参数重新构造 `ToolRequest` 并调用 `PolicyEngine.evaluate()`，然后持久化第二条 `PolicyDecisionRecord` 和 `policy.evaluated` 审计事件。
+
+如果修改后的参数被策略阻断，或者风险等级高于原审批风险，系统会写入 `approval.modification.denied` 并返回失败，不执行工具。安全修改仍然可以通过，并写入 `approval.modified` 和 `tool.executed`。
+
+### Q15: 哈希链改了事件类型还能通过吗？
+
+不能。当前 `event_hash` 不再只覆盖 `payload_json`，而是覆盖 sanitized event envelope，包括 event ID、task ID、event type、actor type、actor ID 和 payload。Replay 使用同一信封重新计算哈希。
+
+测试覆盖了两类篡改：修改 payload 会失败，修改 `event_type` 例如把 `tool.blocked` 改成 `tool.executed` 也会失败。
+
 ## 30-Second Pitch
 
 Agent Sentinel is a governance runtime for tool-using LLM Agents. Instead of building another chatbot, I built the safety layer around Agent actions: ToolFirewall interception, YAML policy decisions, human approval, audit replay, connector safety, prompt injection hardening, and eval reports across 50 scenarios. The key metric is `unsafe_execution_count = 0`.

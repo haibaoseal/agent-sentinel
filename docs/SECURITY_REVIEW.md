@@ -17,6 +17,8 @@ Phase 11 does not add new runtime security features. It freezes the implemented 
 - All Agent tool calls must pass through ToolFirewall.
 - PolicyEngine must evaluate before execution.
 - High-risk external sends must create ApprovalRequest before execution.
+- Modified approval arguments must be re-evaluated by PolicyEngine before execution.
+- Unsupported user requests must not trigger unrelated fallback tool calls.
 - Destructive actions are blocked by default.
 - Real connectors are disabled by default.
 - Real writes are disabled by default.
@@ -29,7 +31,8 @@ Phase 11 does not add new runtime security features. It freezes the implemented 
 
 - ToolFirewall persists ToolCall and PolicyDecisionRecord.
 - ApprovalService handles pending, approve, reject, and modify-and-approve flows.
-- AuditEvent stores a task-local hash chain.
+- ApprovalService revalidates modified arguments and denies modifications that are blocked or increase risk beyond the original approval.
+- AuditEvent stores a task-local hash chain over the sanitized event envelope, including event type, task ID, actor, event ID, and payload.
 - Replay verifies hash chain validity.
 - Connector status APIs expose safe metadata only.
 - GitHub read-only connector uses mock fallback by default.
@@ -82,7 +85,8 @@ Recognized terms include `api_key`, `token`, `secret`, `password`, `authorizatio
 - Pending tools are not executed by ToolFirewall.
 - Rejected approvals do not execute.
 - Finalized approvals cannot be processed again.
-- Modified approvals execute modified arguments and audit the change.
+- Modified approvals execute modified arguments only after PolicyEngine revalidation.
+- Modified approvals that increase risk beyond the original approval are denied and audited without executing the tool.
 
 ## Replay Safety
 

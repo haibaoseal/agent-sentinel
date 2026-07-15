@@ -83,7 +83,9 @@ Protection:
 - `require_approval` returns `waiting_approval`.
 - ApprovalService is the only entry point for executing pending actions.
 - Rejected and already-finalized approvals cannot execute.
-- Modified approvals execute the modified arguments and write `approval.modified`.
+- Modified approvals re-run PolicyEngine before execution.
+- Modified approvals that are blocked or increase risk beyond the original approval are denied and audited.
+- Safe modified approvals execute the modified arguments and write `approval.modified`.
 
 ## 4. Policy Bypass
 
@@ -141,6 +143,7 @@ Audit events are missing, reordered, or modified after the fact.
 Protection:
 
 - AuditEvent includes `prev_hash` and `event_hash`.
+- The event hash covers the sanitized event envelope, including event ID, task ID, event type, actor fields, and payload.
 - Replay verifies the hash chain and emits warnings on failure.
 - Replay is reconstructed from durable records, not hidden model reasoning.
 - Missing core events produce Replay warnings.

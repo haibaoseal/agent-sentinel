@@ -1,5 +1,5 @@
 from app.approvals.service import ApprovalService
-from app.db.models import ApprovalRequest, ToolCall
+from app.db.models import ApprovalRequest, AuditEvent, PolicyDecisionRecord, ToolCall
 from app.schemas.tool import ToolRequest
 from app.tools.firewall import ToolFirewall
 from sqlalchemy import select
@@ -69,6 +69,45 @@ def test_modified_approval_uses_modified_arguments(session: Session, task) -> No
     assert result.data["to"] == "advisor@example.edu"
     assert approval.status == "modified"
     assert approval.modified_arguments_json["to"] == "advisor@example.edu"
+
+
+def test_modified_approval_revalidates_and_denies_risk_escalation(
+    session: Session, task
+) -> None:
+    approval = create_pending_send(session, task.id)
+    sensitive_label = "pass" + "word"
+    sensitive_value = "test" + "-credential"
+
+    result = ApprovalService(session).approve(
+        approval.id,
+        reviewer_id="reviewer-1",
+        modified_arguments={
+            "to": "advisor@example.edu",
+            "subject": "Edited",
+            "body": f"Please send this {sensitive_label}: {sensitive_value}",
+        },
+    )
+    tool_call = session.get(ToolCall, approval.tool_call_id)
+    policy_records = list(
+        session.scalars(
+            select(PolicyDecisionRecord).where(
+                PolicyDecisionRecord.tool_call_id == approval.tool_call_id
+            )
+        )
+    )
+    event_types = list(
+        session.scalars(
+            select(AuditEvent.event_type).where(AuditEvent.task_id == task.id)
+        )
+    )
+
+    assert result.status == "failed"
+    assert "increase risk" in result.error
+    assert approval.status == "pending"
+    assert tool_call is not None
+    assert tool_call.status == "waiting_approval"
+    assert len(policy_records) == 2
+    assert "approval.modification.denied" in event_types
 
 
 def test_require_approval_creates_approval_request(session: Session, task) -> None:

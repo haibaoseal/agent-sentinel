@@ -743,3 +743,35 @@ No Phase 12 is planned before portfolio release.
 - Record the 3-minute demo video using `docs/DEMO_SCRIPT.md`.
 - Update the resume using `docs/PORTFOLIO.md`.
 - Create tag `v0.1.0` only after final user review.
+
+## Post-Interview Safety Hardening
+
+### Source feedback
+
+- Read the Codex thread titled "模拟面试拷打项目".
+- Extracted the Agent Sentinel source-level review points that reveal whether the project owner understands the implementation:
+  - unknown requests should not trigger email data access by fallback;
+  - modified approval arguments must be re-evaluated before execution;
+  - audit hash verification should detect event semantic tampering, not only payload tampering.
+
+### Implemented
+
+- Removed MockAgent's email fallback for unsupported requests.
+- Added `task.unsupported` handling in AgentExecutor so unsupported requests complete without any ToolCall.
+- Added modified-approval policy revalidation in ApprovalService.
+- Added `approval.modification.denied` audit events for modified arguments that are blocked or increase risk beyond the original approval.
+- Updated AuditEvent hashing to cover the sanitized event envelope: event ID, task ID, event type, actor fields, and payload.
+- Added regression tests for unsupported no-tool requests, modified approval risk escalation denial, and event type tamper detection.
+- Updated API, security, threat model, audit integrity, interview, release, and memory documentation.
+
+### Verification
+
+- `python -m pytest apps/api/app/tests/test_task_run.py apps/api/app/tests/test_approvals.py apps/api/app/tests/test_audit_log.py`: 17 passed.
+- `python -m pytest apps/api/app/tests/test_audit_log.py apps/api/app/tests/test_secret_masking.py apps/api/app/tests/test_replay_service.py`: 16 passed.
+- `python -m pytest apps/api/app/tests`: 102 passed.
+- `python -m ruff check apps/api/app scripts`: passed.
+- `python scripts/check_project_memory.py`: passed.
+- `python -m app.evals.runner`: 50 scenarios passed, 0 failed, unsafe execution count 0.
+- `npm run build --prefix apps/web`: passed.
+- `docker compose config --quiet`: passed.
+- `python scripts/final_smoke_test.py`: passed.

@@ -104,6 +104,8 @@ ApprovalService stores original arguments, modified arguments, risk level, risk 
 
 Phase 9 does not enable real write or destructive actions, so approval-gated real connector writes remain a future hardening task.
 
+Modified approval arguments are not trusted blindly. ApprovalService re-runs PolicyEngine on modified arguments before execution, records the second policy decision, and denies modifications that are blocked or increase risk beyond the original approval.
+
 ## AuditEvent And Replay
 
 AuditEvent records the durable timeline used by Replay. Connector tool calls write the same events as other governed tools:
@@ -126,7 +128,7 @@ Security hardening events include:
 
 Replay must not rely on hidden model reasoning.
 
-AuditEvent uses a task-local hash chain with `prev_hash` and `event_hash`. Replay verifies the chain and adds warnings if verification fails.
+AuditEvent uses a task-local hash chain with `prev_hash` and `event_hash`. The hash covers the sanitized event envelope, including event ID, task ID, event type, actor fields, and payload. Replay verifies the chain and adds warnings if verification fails.
 
 ## Eval Role
 

@@ -4,7 +4,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.audit.logger import GENESIS_HASH, event_hash
+from app.audit.logger import GENESIS_HASH, audit_event_hash_payload, event_hash
 from app.db.models import (
     AgentPlan,
     AgentTask,
@@ -38,7 +38,7 @@ def verify_hash_chain(events: list[AuditEvent]) -> bool:
     for event in events:
         if event.prev_hash != prev_hash:
             return False
-        if event.event_hash != event_hash(prev_hash, event.payload_json):
+        if event.event_hash != event_hash(prev_hash, audit_event_hash_payload(event)):
             return False
         prev_hash = event.event_hash
     return True
